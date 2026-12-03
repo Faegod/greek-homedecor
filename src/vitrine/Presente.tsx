@@ -54,19 +54,29 @@ export default function Presente({ ask }: { ask: (m: string) => void }) {
 
   const set = (patch: Partial<typeof gift>) => {
     setNote("");
-    giftStore.set({ ...gift, items: chosen, ...patch });
+    giftStore.set({ ...giftStore.get(), ...patch });
   };
+  // lê de novo na hora: outra peça pode ter saído durante a animação
+  const current = () => giftStore.get().items.filter((id) => itemOf(id));
   const add = (id: string, el: HTMLElement) => {
-    if (full) return;
+    if (current().length >= limit) return;
     const img = el.querySelector(".foto");
     if (img) from.current = { id, rect: img.getBoundingClientRect() };
-    set({ items: [...chosen, id] });
+    set({ items: [...current(), id] });
   };
   const remove = (id: string) => {
     const el = box.current?.querySelector<HTMLElement>(
       `[data-na-caixa="${CSS.escape(id)}"]`,
     );
-    const done = () => set({ items: chosen.filter((x) => x !== id) });
+    const done = () => {
+      set({ items: current().filter((x) => x !== id) });
+      setTimeout(() => {
+        if (document.activeElement === document.body)
+          (
+            box.current?.querySelector<HTMLElement>("button") ?? box.current
+          )?.focus({ preventScroll: true });
+      }, 60);
+    };
     if (!el || calm()) return done();
     el.animate(
       { transform: "translateY(-46px) scale(.82)", opacity: 0 },
@@ -104,6 +114,7 @@ export default function Presente({ ask }: { ask: (m: string) => void }) {
       <div className="presente-mesa">
         <div
           ref={box}
+          tabIndex={-1}
           className={"caixa" + (chosen.length ? " cheia" : "") + (gift.occasion ? " com-fita" : "")}
           data-ocasiao={Math.max(0, occasions.indexOf(gift.occasion))}
         >
@@ -227,7 +238,7 @@ export default function Presente({ ask }: { ask: (m: string) => void }) {
           </div>
         </div>
       </div>
-      <div className="presente-resumo">
+      <div className="presente-resumo no-escuro">
         <h2>Seu presente</h2>
         {chosen.length ? (
           <>

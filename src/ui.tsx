@@ -7,7 +7,7 @@ import {
 } from "react";
 import { X } from "lucide-react";
 import { calm } from "./motion";
-import { TourDica } from "./tour";
+import { TourDica, tourActive, useTour } from "./tour";
 
 const CloseContext = createContext<() => void>(() => {});
 /** Fecha a janela com a animação de saída. */
@@ -25,6 +25,7 @@ export function Dialog({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const leaving = useRef(false);
+  const hint = tourActive(useTour());
   useEffect(() => {
     const d = ref.current!;
     const active = document.activeElement as HTMLElement | null;
@@ -55,13 +56,23 @@ export function Dialog({
         e.preventDefault();
         leave();
       }}
+      onClick={() =>
+        // o botão tocado pode ter saído da tela: o foco não fica perdido
+        setTimeout(() => {
+          if (document.activeElement === document.body)
+            ref.current
+              ?.querySelector<HTMLElement>("h2")
+              ?.focus({ preventScroll: true });
+        }, 60)
+      }
+      aria-describedby={hint ? "passeio-dica" : undefined}
       onMouseDown={(e) => {
         if (e.target === ref.current) leave();
       }}
     >
       <CloseContext.Provider value={leave}>
         <div className="janela-topo">
-          <h2>{title}</h2>
+          <h2 tabIndex={-1}>{title}</h2>
           <button
             type="button"
             className="redondo"

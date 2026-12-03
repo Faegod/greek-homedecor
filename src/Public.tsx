@@ -148,7 +148,14 @@ export default function Public({ route }: { route: string }) {
   }, []);
   useEffect(() => {
     if (!menu) return;
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && setMenu(false);
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setMenu(false);
+      head.current?.querySelector<HTMLElement>(".cab-menu")?.focus();
+    };
+    document
+      .querySelector<HTMLElement>("#menu a")
+      ?.focus({ preventScroll: true });
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     addEventListener("keydown", esc);
@@ -192,7 +199,9 @@ export default function Public({ route }: { route: string }) {
       </button>
       <header
         ref={head}
-        className={"cabecalho" + (solid || menu ? " solido" : "")}
+        className={
+          "cabecalho" + (solid || menu ? " solido" : "") + (menu ? " no-escuro" : "")
+        }
       >
         <Brand />
         <nav className="cab-nav" aria-label="Principal">
@@ -234,13 +243,13 @@ export default function Public({ route }: { route: string }) {
           </a>
         </nav>
       </div>
-      <main tabIndex={-1}>
+      <main tabIndex={-1} inert={menu}>
         {page === "inicio" && <Home />}
         {page === "colecoes" && <Colecoes at={index} />}
         {page === "catalogo" && (
           <Catalogo category={index} onlyFavorites={sub === "favoritos"} />
         )}
-        {page === "produto" && <Produto id={sub} ask={setContact} />}
+        {page === "produto" && <Produto key={sub} id={sub} ask={setContact} />}
         {page === "presente" && <Presente ask={setContact} />}
         {page === "sobre" && (
           <>
@@ -254,7 +263,7 @@ export default function Public({ route }: { route: string }) {
         )}
         {page === "galeria" && <Galeria />}
       </main>
-      <footer className="rodape no-escuro">
+      <footer className="rodape no-escuro" inert={menu}>
         <Meandro n={46} className="rodape-meandro" />
         <div className="rodape-corpo">
           <Selo size={112} />

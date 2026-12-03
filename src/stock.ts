@@ -417,6 +417,7 @@ export function validate(raw: unknown): State {
   for (const r of Object.values(recipes))
     if (
       !Array.isArray(r) ||
+      new Set(r.map((i) => rec(i) && i.id)).size !== r.length ||
       !r.every(
         (i) =>
           rec(i) &&

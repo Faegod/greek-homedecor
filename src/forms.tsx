@@ -142,7 +142,7 @@ export function Quantidade({
         <button
           type="button"
           className="redondo"
-          aria-label="Diminuir"
+          aria-label={"Diminuir: " + label}
           disabled={!(n > min)}
           onClick={() => bump(-step)}
         >
@@ -160,7 +160,7 @@ export function Quantidade({
         <button
           type="button"
           className="redondo"
-          aria-label="Aumentar"
+          aria-label={"Aumentar: " + label}
           disabled={max !== undefined && n >= max}
           onClick={() => bump(step)}
         >
@@ -861,7 +861,7 @@ function FormFabricar({
             r.m.unit === "un" ? Math.ceil(r.short) : r.short,
           );
         }
-      });
+      }, false);
       setSent(true);
     } catch (e) {
       fail(e instanceof Error ? e.message : "Não foi possível salvar.");

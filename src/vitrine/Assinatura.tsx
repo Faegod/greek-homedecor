@@ -231,7 +231,15 @@ export default function Assinatura() {
         </div>
         <div className="assinatura-texto tres no-escuro">
           <h2>De frente, é luz em casa.</h2>
-          <a className="btn claro" href="#catalogo/0">
+          <a
+            className="btn claro"
+            href="#catalogo/0"
+            onFocus={(e) => {
+              // pelo teclado, leva direto à vela acesa
+              if (e.currentTarget.matches(":focus-visible"))
+                scene.current?.scrollIntoView({ block: "end" });
+            }}
+          >
             Ver velas aromáticas
           </a>
         </div>

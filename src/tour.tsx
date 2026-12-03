@@ -150,14 +150,18 @@ export function TourDica() {
   const s = steps[t.step];
   if (!s || (!t.done && !s.inside)) return null;
   return (
-    <div className="passeio-dica" role="status">
+    <div id="passeio-dica" className="passeio-dica" role="status">
       <Conteudo inside />
+      <button type="button" className="elo" onClick={stopTour}>
+        Sair do passeio
+      </button>
     </div>
   );
 }
 export function Passeio({ route }: { route: string }) {
   const t = useTour();
   const ring = useRef<HTMLDivElement>(null);
+  const card = useRef<HTMLElement>(null);
   const s = steps[t.step];
   const here =
     !!s &&
@@ -166,6 +170,19 @@ export function Passeio({ route }: { route: string }) {
   useEffect(() => {
     if (route.startsWith("produto/")) tourEvent("abriu-produto");
   }, [route, t.step]);
+  // leva quem usa teclado ou leitor de tela até o recado do passo
+  useEffect(() => {
+    if (t.step < 0) return;
+    const wait = setTimeout(
+      () => {
+        const a = document.activeElement;
+        if (!a || a === document.body || a.tagName === "H1")
+          card.current?.focus({ preventScroll: true });
+      },
+      t.done ? 60 : 1100,
+    );
+    return () => clearTimeout(wait);
+  }, [t]);
   // destaque acompanha o alvo sem bloquear o toque
   useEffect(() => {
     const el = ring.current;
@@ -182,7 +199,8 @@ export function Passeio({ route }: { route: string }) {
       if (target && !found) {
         found = true;
         target.scrollIntoView({
-          block: "center",
+          // no celular o recado ocupa a metade de baixo
+          block: innerWidth < 960 ? "start" : "center",
           behavior: calm() ? "auto" : "smooth",
         });
       }
@@ -210,6 +228,8 @@ export function Passeio({ route }: { route: string }) {
     <>
       <div ref={ring} className="passeio-alvo" aria-hidden="true" />
       <aside
+        ref={card}
+        tabIndex={-1}
         className={"passeio" + (finished ? " fim" : "")}
         aria-label="Conheça seu novo ateliê"
       >
@@ -228,7 +248,8 @@ export function Passeio({ route }: { route: string }) {
             <X size={22} />
           </button>
         </div>
-        <div aria-live="polite" key={t.step + String(t.done)} className="passeio-corpo">
+        <div aria-live="polite">
+          <div key={t.step + String(t.done)} className="passeio-corpo">
           {finished ? (
             <>
               <h2>O ateliê é seu.</h2>
@@ -276,6 +297,7 @@ export function Passeio({ route }: { route: string }) {
               </div>
             </>
           )}
+          </div>
         </div>
       </aside>
     </>

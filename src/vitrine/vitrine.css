@@ -669,10 +669,10 @@ html[data-abrindo] .hero .r-arco {
   color: var(--marfim);
   opacity: var(--tres, 0);
   transform: translateY(calc((1 - var(--tres, 0)) * 40px));
-  visibility: hidden;
+  pointer-events: none;
 }
 [data-aceso="sim"] .assinatura-texto.tres {
-  visibility: visible;
+  pointer-events: auto;
 }
 .assinatura-texto .btn {
   margin-top: 26px;
@@ -993,6 +993,7 @@ html[data-abrindo] .hero .r-arco {
   transform: none;
 }
 .m-frase {
+  display: block;
   margin-top: 28px;
   max-width: 26em;
   font-size: var(--t-1);
@@ -1462,7 +1463,7 @@ html[data-passagem="filtro"] .peca-moldura {
   opacity: 0;
   transform: scale(1.08);
 }
-.peca h3 {
+.peca .peca-nome {
   margin-top: 18px;
   padding-right: 52px;
   font-size: clamp(1.35rem, 1rem + 1.1vw, 2rem);
@@ -1495,10 +1496,10 @@ html[data-passagem="filtro"] .peca-moldura {
     opacity: 1;
     transform: none;
   }
-  .peca a h3 {
+  .peca a .peca-nome {
     transition: color var(--d-gesto);
   }
-  .peca a:hover h3 {
+  .peca a:hover .peca-nome {
     color: var(--cobalto);
   }
 }
@@ -1552,7 +1553,7 @@ html[data-passagem="filtro"] .peca-moldura {
     position: static;
     margin: 4px 0 0 -13px;
   }
-  .peca :is(h3, p) {
+  .peca :is(.peca-nome, p) {
     padding-right: 0;
   }
   .pecas.poucas {
@@ -1834,11 +1835,11 @@ dialog.janela.ampliada {
   grid-column: 9 / span 4;
 }
 .f1 .capitulo-fotos {
-  grid-column: 6 / span 7;
+  grid-column: 7 / span 6;
   grid-row: 1;
 }
 .f1 .capitulo-texto {
-  grid-column: 1 / span 4;
+  grid-column: 1 / span 6;
   grid-row: 1;
 }
 .f1 .cf0 {

@@ -13,6 +13,7 @@ import {
   ShoppingBag,
   ShoppingBasket,
   Undo2,
+  X,
 } from "lucide-react";
 import { Brand, Olho } from "./brand";
 import { Form, titles, type Mode, type Save } from "./forms";
@@ -115,6 +116,7 @@ export default function Panel({
   };
   useEffect(() => {
     closeAll();
+    setMsg(null);
     const label = sections.find(([id]) => id === known)?.[1];
     document.title = label + " · Meu Ateliê";
   }, [known, tour.step]);
@@ -124,8 +126,9 @@ export default function Panel({
     [],
   );
   useEffect(() => {
-    if (!msg) return;
-    const t = setTimeout(() => setMsg(null), msg.undo ? 9000 : 5500);
+    // quem pode desfazer não tem pressa: o aviso só sai quando for fechado
+    if (!msg || msg.undo) return;
+    const t = setTimeout(() => setMsg(null), 5500);
     return () => clearTimeout(t);
   }, [msg]);
   const save: Save = async (f, message) => {
@@ -204,7 +207,7 @@ export default function Panel({
             <div className="convite-passeio no-escuro">
               <Olho size={92} segue />
               <div>
-                <h2>Conheça seu novo ateliê</h2>
+                <p className="convite-titulo">Conheça seu novo ateliê</p>
                 <p>
                   Seis passos para experimentar tudo num estoque de treino. Leva
                   poucos minutos e dá para sair quando quiser.
@@ -281,6 +284,16 @@ export default function Panel({
                 }
               >
                 <Undo2 size={19} aria-hidden="true" /> Desfazer
+              </button>
+            )}
+            {msg.undo && (
+              <button
+                type="button"
+                className="p-aviso-fechar"
+                aria-label="Fechar aviso"
+                onClick={() => setMsg(null)}
+              >
+                <X size={20} aria-hidden="true" />
               </button>
             )}
           </div>

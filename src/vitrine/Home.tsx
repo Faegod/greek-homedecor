@@ -130,7 +130,7 @@ export function Momentos() {
   const m = moments[on];
   return (
     <section
-      className={"momentos tom-" + m.id}
+      className={"momentos tom-" + m.id + (m.id === "especiais" ? " no-escuro" : "")}
       aria-labelledby="momentos-titulo"
     >
       <Ondas className="m-ondas" />
@@ -149,8 +149,10 @@ export function Momentos() {
             </button>
           ))}
         </div>
-        <p className="m-frase" key={m.id} aria-live="polite">
-          {m.line}
+        <p aria-live="polite">
+          <span className="m-frase" key={m.id}>
+            {m.line}
+          </span>
         </p>
         <p className="m-nota">
           Sugestões editoriais de demonstração. Não indicam propriedades das

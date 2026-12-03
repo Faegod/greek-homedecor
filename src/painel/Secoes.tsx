@@ -1055,10 +1055,10 @@ export function Preco(c: Painel) {
             set={set("pct")}
           />
         </div>
-        <div className="preco-conta" aria-live="polite">
+        <div className="preco-conta">
           {r ? (
             <>
-              <p className="preco-total">
+              <p className="preco-total" aria-live="polite">
                 <span>Preço sugerido</span>
                 <strong>{money(r.price)}</strong>
               </p>

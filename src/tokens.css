@@ -96,6 +96,7 @@ html {
   font-size: 106.25%;
   -webkit-text-size-adjust: 100%;
   scrollbar-gutter: stable;
+  scroll-padding-top: 88px;
 }
 body {
   margin: 0;
@@ -483,7 +484,7 @@ dialog.janela[data-saindo]::backdrop {
 }
 .r-linha {
   display: block;
-  clip-path: inset(0 -0.3em);
+  clip-path: inset(0 -100vw);
   padding-block: 0.16em;
   margin-block: -0.16em;
 }

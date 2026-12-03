@@ -10,7 +10,7 @@
   box-shadow:
     0 0 0 4px var(--cobalto-2),
     0 0 0 9px rgb(255 253 232 / 92%),
-    0 0 0 200vmax rgb(3 4 63 / 34%);
+    0 0 0 200vmax rgb(11 16 28 / 44%);
   transition: opacity 300ms;
 }
 .passeio-alvo::after {
@@ -36,6 +36,9 @@
   right: 24px;
   bottom: 24px;
   width: min(400px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  outline: none;
   padding: 16px 20px 20px;
   border-radius: 28px 28px var(--canto) var(--canto);
   background: var(--cobalto);
@@ -143,7 +146,7 @@
   transform: translate(50%, 50%);
   padding: 28px;
   animation: none;
-  box-shadow: 0 0 0 200vmax rgb(3 4 63 / 60%);
+  box-shadow: 0 0 0 200vmax rgb(11 16 28 / 64%);
 }
 .passeio-dica {
   margin-bottom: 18px;
@@ -157,6 +160,11 @@
 }
 .passeio-dica .passeio-passo i.on {
   background: var(--cobalto);
+}
+/* dentro das janelas o recado aparece na própria janela */
+body:has(dialog[open]) .passeio,
+body:has(dialog[open]) .passeio-alvo {
+  visibility: hidden;
 }
 @media (max-width: 960px) {
   body:has(.p-abas) .passeio:not(.fim) {

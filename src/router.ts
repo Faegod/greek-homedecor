@@ -131,6 +131,7 @@ export function useRoute() {
         const h = document.querySelector<HTMLElement>("main h1");
         if (
           h &&
+          kind !== "filtro" &&
           !document.querySelector("dialog[open]") &&
           !(document.activeElement instanceof HTMLInputElement)
         ) {

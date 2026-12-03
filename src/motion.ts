@@ -65,8 +65,8 @@ export function useScene(
     const wake = () => {
       if (active && !frame) frame = requestAnimationFrame(tick);
     };
-    const io = new IntersectionObserver(([e]) => {
-      active = e.isIntersecting;
+    const io = new IntersectionObserver((list) => {
+      active = list[list.length - 1].isIntersecting;
       wake();
     });
     io.observe(el);

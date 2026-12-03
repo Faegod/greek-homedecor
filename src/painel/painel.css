@@ -177,6 +177,13 @@
   max-width: 34em;
   margin-top: 8px;
 }
+.painel .convite-titulo {
+  max-width: none;
+  margin: 0;
+  font-family: var(--titulo);
+  font-size: 1.75rem;
+  line-height: 1.1;
+}
 .convite-botoes {
   display: grid;
   justify-items: center;
@@ -902,6 +909,10 @@
   padding: 6px 14px;
   color: var(--ceu);
   font-weight: 600;
+}
+.p-aviso .p-aviso-fechar {
+  padding: 6px 12px;
+  color: var(--marfim);
 }
 .p-aviso button:focus-visible {
   outline-color: var(--ceu);

@@ -26,7 +26,7 @@ export function Favorito({ id, className = "" }: { id: string; className?: strin
       ref={ref}
       type="button"
       className={"favorito redondo " + className}
-      aria-pressed={on}
+      data-on={on || undefined}
       aria-label={(on ? "Tirar dos favoritos: " : "Guardar nos favoritos: ") + name}
       onClick={(e) => {
         e.preventDefault();
@@ -50,7 +50,15 @@ export function Favorito({ id, className = "" }: { id: string; className?: strin
   );
 }
 
-export function Peca({ item, i = 0 }: { item: Item; i?: number }) {
+export function Peca({
+  item,
+  i = 0,
+  as: Name = "h3",
+}: {
+  item: Item;
+  i?: number;
+  as?: "h2" | "h3";
+}) {
   const second = photosOf(item.id)[1];
   return (
     <article
@@ -73,7 +81,7 @@ export function Peca({ item, i = 0 }: { item: Item; i?: number }) {
             )}
           </div>
         </div>
-        <h3>{item.name}</h3>
+        <Name className="peca-nome">{item.name}</Name>
         <p>{scents[item.id] ? "Aroma " + scents[item.id] : item.category}</p>
       </a>
       <Favorito id={item.id} />
@@ -206,7 +214,7 @@ export default function Catalogo({
         data-tour="catalogo"
       >
         {visible.map((item, i) => (
-          <Peca key={item.id} item={item} i={i} />
+          <Peca key={item.id} item={item} i={i} as="h2" />
         ))}
       </div>
       {!visible.length && (
@@ -238,7 +246,6 @@ export function Produto({ id, ask }: { id: string; ask: (m: string) => void }) {
   const [n, setN] = useState(0);
   const [zoom, setZoom] = useState(false);
   const gift = giftStore.use();
-  useEffect(() => setN(0), [id]);
   if (!item)
     return (
       <section className="catalogo vazio-pagina">

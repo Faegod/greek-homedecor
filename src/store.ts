@@ -47,7 +47,7 @@ export const useStore = () => useSyncExternalStore(subscribe, snapshot);
 export const storageProblem = () => readError;
 
 /** Aplica uma alteração. Se a regra recusar, nada é gravado. */
-export async function change(f: (s: State) => void) {
+export async function change(f: (s: State) => void, undoable = true) {
   if (sandbox) {
     const next = structuredClone(sandbox);
     f(next);
@@ -61,6 +61,8 @@ export async function change(f: (s: State) => void) {
     const before = stored();
     const after = JSON.stringify(next);
     try {
+      // dados que não puderam ser lidos ficam guardados antes de dar lugar aos novos
+      if (readError && before) localStorage.setItem(key + ".ilegivel", before);
       localStorage.setItem(key, after);
     } catch {
       throw Error(
@@ -70,7 +72,7 @@ export async function change(f: (s: State) => void) {
     cache = next;
     raw = after;
     readError = "";
-    undoPoint = { before, after };
+    undoPoint = undoable ? { before, after } : null;
     emit();
   };
   if (navigator.locks) await navigator.locks.request(key, run);
@@ -79,8 +81,12 @@ export async function change(f: (s: State) => void) {
 /** Desfaz a última alteração, se nada mudou depois dela. */
 export function undo() {
   if (sandbox || !undoPoint || stored() !== undoPoint.after) return false;
-  if (undoPoint.before === null) localStorage.removeItem(key);
-  else localStorage.setItem(key, undoPoint.before);
+  try {
+    if (undoPoint.before === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, undoPoint.before);
+  } catch {
+    return false;
+  }
   undoPoint = null;
   cache = null;
   load();

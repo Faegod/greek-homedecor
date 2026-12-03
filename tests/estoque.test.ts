@@ -165,6 +165,11 @@ test("Dinheiro parado respeita o limite e começa pela peça mais antiga", () =>
     forgotten(s, 60).map((x) => x.days),
     [100],
   );
+  // "mais de 40 dias" não inclui a peça com 40 dias exatos
+  assert.deepEqual(
+    forgotten(s, 40).map((x) => x.days),
+    [100],
+  );
 });
 test("Três alertas de material e lista de compras automática", () => {
   const s = estoque();

@@ -311,7 +311,7 @@ export const forgotten = (s: State, days = s.settings.oldDays): Forgotten[] =>
   s.products
     .flatMap((p) =>
       p.lots
-        .filter((l) => l.free > 0 && age(l.date) >= days)
+        .filter((l) => l.free > 0 && age(l.date) > days)
         .map((lot) => ({ p, lot, days: age(lot.date) })),
     )
     .sort((a, b) => b.days - a.days);

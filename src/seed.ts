@@ -1,5 +1,5 @@
-import { items, photo, scents } from "./catalog";
-import { today, type Material, type Unit, type State } from "./stock";
+import { items, photo, scents } from "./catalog.ts";
+import { today, type Material, type Unit, type State } from "./stock.ts";
 export function seed(): State {
   const rows: [string, string, number, Unit, number, number][] = [
     ["Cera vegetal", "Ceras e bases", 5, "kg", 1, 38],

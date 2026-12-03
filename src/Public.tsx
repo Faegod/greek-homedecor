@@ -1,59 +1,162 @@
-import { useState, useEffect } from "react";
-import {
-  MapPin,
-  ShoppingBag,
-  Menu,
-  X,
-  ChevronLeft,
-  ChevronRight,
-  Instagram,
-  LayoutDashboard,
-  Search,
-  MessageCircle,
-  SlidersHorizontal,
-  Gift,
-} from "lucide-react";
-import { cats, items, asset, photo, instagram, normalize } from "./catalog";
-import { Dialog, Eye } from "./ui";
+import { useEffect, useRef, useState } from "react";
+import { Heart, Instagram, Menu, MessageCircle, X } from "lucide-react";
+import { instagram, itemOf } from "./catalog";
+import { Brand, Faixa, Foto, Linhas, Meandro, Olho, Selo, Sobe } from "./brand";
+import { favorites } from "./store";
+import { Dialog } from "./ui";
+import Home, { Atelie, Instante } from "./vitrine/Home";
+import Catalogo, { Colecoes, Produto } from "./vitrine/Catalogo";
+import Presente from "./vitrine/Presente";
+
 const nav = [
   ["inicio", "Início"],
+  ["colecoes", "Coleções"],
   ["catalogo", "Catálogo"],
   ["sobre", "O ateliê"],
-  ["encomendas", "Encomendas"],
-  ["galeria", "Galeria"],
+  ["contato", "Contato"],
+] as const;
+export const publicRoutes = [
+  "inicio",
+  "colecoes",
+  "catalogo",
+  "produto",
+  "presente",
+  "sobre",
+  "encomendas",
+  "galeria",
+  "contato",
 ];
-export function Brand() {
+function Contato({ ask, wa }: { ask: (m: string) => void; wa: string }) {
   return (
-    <a href="#inicio" className="brand">
-      <img src={asset("logo.png")} alt="" />
-      <span>
-        Greek HomeDecor<small>ATELIÊ ARTESANAL</small>
-      </span>
-    </a>
+    <section className="contato">
+      <div className="contato-texto">
+        <Linhas as="h1" lines={["Vamos", "conversar."]} />
+        <Sobe>
+          <p>
+            Presentes personalizados, kits, lembrancinhas e coleções sazonais
+            são combinados direto com o ateliê. O atendimento é em Brasília, com
+            hora marcada.
+          </p>
+          <div className="contato-acoes">
+            <a className="btn" href={instagram} target="_blank" rel="noreferrer">
+              <Instagram size={20} /> Abrir o Instagram
+            </a>
+            <button
+              type="button"
+              className="btn linha"
+              onClick={() =>
+                ask("Gostaria de conversar sobre uma encomenda.")
+              }
+            >
+              <MessageCircle size={20} /> WhatsApp
+            </button>
+          </div>
+          {!wa && (
+            <p className="contato-nota">
+              O número de WhatsApp do ateliê será incluído em breve. Por
+              enquanto, o Instagram é o melhor caminho.
+            </p>
+          )}
+          <a className="elo" href="#presente">
+            Montar um presente antes de conversar
+          </a>
+        </Sobe>
+      </div>
+      <div className="contato-fotos">
+        <Foto
+          id="english-pear-presente"
+          alt="Caixa de presente da linha English Pear, com flores"
+          className="cfa"
+          eager
+        />
+        <Foto id="presente" alt="Presente embalado com cartão do ateliê" className="cfb" forma="olho" i={1} />
+      </div>
+    </section>
   );
 }
-const slides = [
-  ["wax-melts", "Wax melts"],
-  ["english-pear-kit", "Kit English Pear"],
-  ["mystic", "Mystic com cristais"],
-];
+function Galeria() {
+  const ids = [
+    "mystic",
+    "kit-natal",
+    "wax-melts-detalhe",
+    "english-pear-kit",
+    "vela-aromatica",
+    "natal",
+    "amor-delicado",
+    "lembrancinhas",
+    "colecao-atelie",
+  ];
+  return (
+    <section className="galeria">
+      <Linhas as="h1" lines={["Detalhes", "do ateliê"]} />
+      <div className="galeria-grade">
+        {ids.map((id, i) => {
+          const item = itemOf(id);
+          const img = (
+            <Foto
+              id={id}
+              alt={item?.name || "Fotografia do ateliê"}
+              forma={(["arco", "reta", "olho"] as const)[i % 3]}
+              i={i % 3}
+            />
+          );
+          return item ? (
+            <a key={id} href={"#produto/" + id} className={"g" + i}>
+              {img}
+            </a>
+          ) : (
+            <div key={id} className={"g" + i}>
+              {img}
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
 export default function Public({ route }: { route: string }) {
   const [menu, setMenu] = useState(false),
-    [slide, setSlide] = useState(0),
-    [detail, setDetail] = useState(""),
     [contact, setContact] = useState(""),
     [wa, setWa] = useState(""),
-    [q, setQ] = useState(""),
-    [offset, setOffset] = useState(0);
-  const [page, catIndex] = route.split("/"),
-    category = catIndex !== undefined ? cats[Number(catIndex)] || "" : "";
-  const product = items.find((i) => i.id === detail);
+    [solid, setSolid] = useState(false);
+  const liked = favorites.use().length;
+  const head = useRef<HTMLElement>(null);
+  const [page, sub] = route.split("/");
+  const index = /^[0-7]$/.test(sub ?? "") ? Number(sub) : null;
   useEffect(() => {
     setMenu(false);
-    setDetail("");
     setContact("");
-    window.scrollTo(0, 0);
+    const p = page === "produto" ? itemOf(sub)?.name : null;
+    const label = nav.find(([id]) => id === page)?.[1];
+    document.title =
+      [p || (page === "inicio" ? "" : label), "Greek HomeDecor"]
+        .filter(Boolean)
+        .join(" · ") + (page === "inicio" ? " · Ateliê de aromas" : "");
   }, [route]);
+  useEffect(() => {
+    let last = scrollY;
+    const on = () => {
+      setSolid(scrollY > 24);
+      const down = scrollY > last + 4 && scrollY > 240,
+        up = scrollY < last - 4;
+      if (down) head.current?.setAttribute("data-some", "");
+      else if (up || scrollY < 240) head.current?.removeAttribute("data-some");
+      last = scrollY;
+    };
+    addEventListener("scroll", on, { passive: true });
+    return () => removeEventListener("scroll", on);
+  }, []);
+  useEffect(() => {
+    if (!menu) return;
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setMenu(false);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    addEventListener("keydown", esc);
+    return () => {
+      document.body.style.overflow = prev;
+      removeEventListener("keydown", esc);
+    };
+  }, [menu]);
   useEffect(() => {
     fetch(import.meta.env.BASE_URL + "contato.json")
       .then((r) => r.json())
@@ -62,371 +165,150 @@ export default function Public({ route }: { route: string }) {
       })
       .catch(() => {});
   }, []);
-  function ask(message: string) {
-    setDetail("");
-    setContact(message);
-  }
-  const order = (label = "Faça sua encomenda") => (
-    <button
-      className="btn"
-      onClick={() => ask("Gostaria de conversar sobre uma encomenda.")}
+  const links = nav.map(([id, label]) => (
+    <a
+      key={id}
+      href={"#" + id}
+      aria-current={
+        page === id ||
+        (id === "catalogo" && page === "produto") ||
+        (id === "contato" && page === "encomendas")
+          ? "page"
+          : undefined
+      }
+      onClick={() => setMenu(false)}
     >
-      <ShoppingBag size={17} />
       {label}
-    </button>
-  );
-  const showCat = (idx: number) => {
-    setQ("");
-    location.hash = "catalogo/" + idx;
-  };
-  const categories = (
-    <section className="section categories">
-      <div className="section-top">
-        <div>
-          <div className="kicker">
-            <i /> NOSSO CATÁLOGO
-          </div>
-          <h2>Explore por categoria</h2>
-        </div>
-        <div className="round-controls">
-          <button
-            aria-label="Categorias anteriores"
-            onClick={() => setOffset((offset + 4) % 8)}
-          >
-            <ChevronLeft />
-          </button>
-          <button
-            aria-label="Próximas categorias"
-            onClick={() => setOffset((offset + 4) % 8)}
-          >
-            <ChevronRight />
-          </button>
-        </div>
-      </div>
-      <div className="cat-grid">
-        {Array.from({ length: 4 }, (_, k) => (offset + k) % 8).map((n) => (
-          <button key={n} className="cat-card" onClick={() => showCat(n)}>
-            <img src={photo(items[n].id)} alt="" />
-            <span>{cats[n]}</span>
-            <ChevronRight size={20} />
-          </button>
-        ))}
-      </div>
-    </section>
-  );
-  const about = (
-    <section className="section split">
-      <img src={photo("atelie")} alt="Exposição de produtos Greek HomeDecor" />
-      <div>
-        <div className="kicker">
-          <i /> BRASÍLIA · DF
-        </div>
-        <h2>O ateliê</h2>
-        <p>
-          A Greek HomeDecor é um ateliê artesanal de produtos aromáticos em
-          Brasília. Entre flores, vidros e cera, criamos peças para usar,
-          decorar e presentear.
-        </p>
-        <p>
-          Nosso atendimento é com hora marcada. Fale com o ateliê para combinar
-          uma visita.
-        </p>
-        {order("Fale com o ateliê")}
-      </div>
-    </section>
-  );
-  const gifts = (
-    <section className="section split gifts">
-      <div>
-        <div className="kicker">
-          <Gift size={17} /> ENCOMENDAS
-        </div>
-        <h2>Um presente com a sua cara.</h2>
-        <p>
-          Para uma data comemorativa ou um carinho inesperado, converse com o
-          ateliê sobre presentes personalizados, kits aromáticos, lembrancinhas
-          e coleções sazonais.
-        </p>
-        {order()}
-      </div>
-      <img
-        src={photo("english-pear-presente")}
-        alt="Kit da linha English Pear para presente"
-      />
-    </section>
-  );
-  const gallery = (
-    <section className="section">
-      <div className="kicker">
-        <i /> GALERIA
-      </div>
-      <h2>Detalhes do ateliê</h2>
-      <div className="gallery">
-        {[
-          "mystic",
-          "wax-melts",
-          "english-pear-kit",
-          "natal",
-          "amor-delicado",
-        ].map((id) => (
-          <button key={id} onClick={() => setDetail(id)}>
-            <img
-              src={photo(id)}
-              loading="lazy"
-              alt={items.find((i) => i.id === id)?.name}
-            />
-          </button>
-        ))}
-      </div>
-    </section>
-  );
-  const visible = items.filter(
-    (i) =>
-      (!category || category === i.category) &&
-      normalize(i.name).includes(normalize(q)),
-  );
+    </a>
+  ));
   return (
-    <>
-      <div className="ribbon">
-        <span>✧</span> Feito à mão em Brasília <span>✧</span>
-      </div>
-      <header className="header">
+    <div className="vitrine">
+      <button
+        type="button"
+        className="pular"
+        onClick={() => document.querySelector<HTMLElement>("main")?.focus()}
+      >
+        Ir para o conteúdo
+      </button>
+      <header
+        ref={head}
+        className={"cabecalho" + (solid || menu ? " solido" : "")}
+      >
         <Brand />
-        <nav className={menu ? "public-nav open" : "public-nav"}>
-          {nav.map(([id, label]) => (
-            <a key={id} className={page === id ? "active" : ""} href={"#" + id}>
-              {label}
-            </a>
-          ))}
+        <nav className="cab-nav" aria-label="Principal">
+          {links}
         </nav>
-        <button
-          className="atelier-link"
-          onClick={() => (location.hash = "atelie")}
-        >
-          <LayoutDashboard size={15} /> Meu Ateliê
-        </button>
-        <button
-          className="hamb"
-          aria-label="Menu de navegação"
-          aria-expanded={menu}
-          onClick={() => setMenu(!menu)}
-        >
-          {menu ? <X /> : <Menu />}
-        </button>
+        <div className="cab-fim">
+          <a
+            className="redondo cab-fav"
+            href="#catalogo/favoritos"
+            aria-label={"Favoritos" + (liked ? ": " + liked : "")}
+          >
+            <Heart size={21} fill={liked ? "currentColor" : "none"} />
+            {liked > 0 && <b key={liked}>{liked}</b>}
+          </a>
+          <a className="cab-atelie" href="#atelie">
+            Meu Ateliê <small>demonstração</small>
+          </a>
+          <button
+            type="button"
+            className="redondo cab-menu"
+            aria-label={menu ? "Fechar menu" : "Abrir menu"}
+            aria-expanded={menu}
+            aria-controls="menu"
+            onClick={() => setMenu(!menu)}
+          >
+            {menu ? <X /> : <Menu />}
+          </button>
+        </div>
       </header>
-      <main>
-        {page === "inicio" && (
+      <div id="menu" className={"menu no-escuro" + (menu ? " aberto" : "")} inert={!menu}>
+        <Olho size={420} className="menu-olho" />
+        <nav aria-label="Menu">
+          {links}
+          <a href="#presente" onClick={() => setMenu(false)}>
+            Monte um presente
+          </a>
+          <a href="#atelie" className="menu-atelie" onClick={() => setMenu(false)}>
+            Meu Ateliê <small>demonstração</small>
+          </a>
+        </nav>
+      </div>
+      <main tabIndex={-1}>
+        {page === "inicio" && <Home />}
+        {page === "colecoes" && <Colecoes at={index} />}
+        {page === "catalogo" && (
+          <Catalogo category={index} onlyFavorites={sub === "favoritos"} />
+        )}
+        {page === "produto" && <Produto id={sub} ask={setContact} />}
+        {page === "presente" && <Presente ask={setContact} />}
+        {page === "sobre" && (
           <>
-            <section className="hero">
-              <div className="hero-content">
-                <div className="hero-copy">
-                  <div className="kicker gold">
-                    <i /> ATELIÊ DE AROMAS
-                  </div>
-                  <h1>
-                    Para usar, decorar
-                    <br />
-                    <em>e presentear.</em>
-                  </h1>
-                  <p>
-                    Aromas que transformam ambientes.
-                    <br />
-                    Detalhes artesanais que tornam momentos especiais.
-                  </p>
-                  <div className="hero-actions">
-                    <a className="btn ivory" href="#catalogo">
-                      Conheça nossos produtos
-                    </a>
-                    <button
-                      className="order-link"
-                      onClick={() => ask("Gostaria de fazer uma encomenda.")}
-                    >
-                      <ShoppingBag size={16} /> Faça sua encomenda
-                    </button>
-                  </div>
-                </div>
-                <div className="showcase">
-                  <div className="photo-frame rear">
-                    <img
-                      src={photo(
-                        slide === 0 ? "english-pear-kit" : "bella-vida",
-                      )}
-                      alt="Composição de produtos do ateliê"
-                    />
-                  </div>
-                  <div className="photo-frame front">
-                    <img
-                      key={slide}
-                      src={photo(slides[slide][0])}
-                      alt={slides[slide][1]}
-                    />
-                    <span>{slides[slide][1]}</span>
-                  </div>
-                  <div className="seal" aria-hidden="true">
-                    <small>GREEK</small>
-                    <Eye size={41} />
-                    <small>HOMEDECOR</small>
-                  </div>
-                  <div className="slide-control">
-                    <button
-                      aria-label="Foto anterior"
-                      onClick={() => setSlide((slide + 2) % 3)}
-                    >
-                      <ChevronLeft size={16} />
-                    </button>
-                    <b>0{slide + 1}</b>
-                    <i />
-                    03
-                    <button
-                      aria-label="Próxima foto"
-                      onClick={() => setSlide((slide + 1) % 3)}
-                    >
-                      <ChevronRight size={16} />
-                    </button>
-                  </div>
-                </div>
-              </div>
-              <div className="key-border" />
-            </section>
-            {categories}
-            {about}
-            {gifts}
-            {gallery}
+            <Atelie full />
+            <Faixa />
+            <Instante />
           </>
         )}
-        {page === "catalogo" && (
-          <section className="section catalog">
-            <div className="kicker">
-              <i /> GREEK HOMEDECOR
-            </div>
-            <h1>Catálogo do ateliê</h1>
-            <div className="filters">
-              <label>
-                <Search />
-                <input
-                  placeholder="Buscar pelo nome"
-                  aria-label="Buscar pelo nome"
-                  value={q}
-                  onChange={(e) => setQ(e.target.value)}
-                />
-              </label>
-              <label>
-                <SlidersHorizontal />
-                <select
-                  aria-label="Categoria"
-                  value={category}
-                  onChange={(e) =>
-                    (location.hash = e.target.value
-                      ? "catalogo/" + cats.indexOf(e.target.value)
-                      : "catalogo")
-                  }
-                >
-                  <option value="">Todas as categorias</option>
-                  {cats.map((x) => (
-                    <option key={x}>{x}</option>
-                  ))}
-                </select>
-              </label>
-            </div>
-            <div className="products">
-              {visible.map((i) => (
-                <button
-                  className="product"
-                  key={i.id}
-                  onClick={() => setDetail(i.id)}
-                >
-                  <img src={photo(i.id)} alt={i.name} loading="lazy" />
-                  <small>{i.category}</small>
-                  <h3>{i.name}</h3>
-                  <span>
-                    Ver detalhes <ChevronRight size={15} />
-                  </span>
-                </button>
-              ))}
-            </div>
-            {!visible.length && (
-              <p>
-                Nenhum produto encontrado. Experimente outro nome ou categoria.
-              </p>
-            )}
-          </section>
+        {(page === "contato" || page === "encomendas") && (
+          <Contato ask={setContact} wa={wa} />
         )}
-        {page === "sobre" && about}
-        {page === "encomendas" && gifts}
-        {page === "galeria" && gallery}
+        {page === "galeria" && <Galeria />}
       </main>
-      <footer>
-        <Brand />
-        <div>
-          <MapPin size={16} /> Brasília — DF
-          <br />
-          Atendimento com hora marcada
-        </div>
-        <div>
-          <a href={instagram} target="_blank" rel="noreferrer">
-            <Instagram size={16} /> @greek_homedecor
-          </a>
-          <button
-            className="footer-link"
-            onClick={() => ask("Olá, Greek HomeDecor!")}
-          >
-            <MessageCircle size={16} /> WhatsApp
-          </button>
+      <footer className="rodape no-escuro">
+        <Meandro n={46} className="rodape-meandro" />
+        <div className="rodape-corpo">
+          <Selo size={112} />
+          <p className="rodape-nome">Greek HomeDecor</p>
+          <nav aria-label="Rodapé">
+            <a href="#colecoes">Coleções</a>
+            <a href="#catalogo">Catálogo</a>
+            <a href="#presente">Monte seu presente</a>
+            <a href="#galeria">Galeria</a>
+            <a href="#sobre">O ateliê</a>
+            <a href="#contato">Contato</a>
+          </nav>
+          <p>
+            Brasília, DF
+            <br />
+            Atendimento com hora marcada
+            <br />
+            <a className="elo" href={instagram} target="_blank" rel="noreferrer">
+              @greek_homedecor
+            </a>
+          </p>
         </div>
       </footer>
-      {product && (
-        <Dialog title={product.name} close={() => setDetail("")}>
-          <img
-            className="detail-photo"
-            src={photo(product.id)}
-            alt={product.name}
-          />
-          <small>{product.category}</small>
-          <p>{product.description}</p>
-          <p>Consulte o valor e a disponibilidade com o ateliê.</p>
-          <button
-            className="btn"
-            onClick={() =>
-              ask(
-                "Gostaria de consultar a disponibilidade de " +
-                  product.name +
-                  ".",
-              )
-            }
-          >
-            Consultar disponibilidade
-          </button>
-        </Dialog>
-      )}
       {contact && (
         <Dialog title="Converse com o ateliê" close={() => setContact("")}>
-          <p>
-            {contact.includes("disponibilidade")
-              ? contact
-              : "Para combinar sua encomenda ou agendar uma visita, fale com a Greek HomeDecor."}
+          <p className="contato-recado">
+            {contact === "Gostaria de conversar sobre uma encomenda."
+              ? "Para combinar sua encomenda ou agendar uma visita, fale com a Greek HomeDecor."
+              : contact}
           </p>
-          <a className="btn" href={instagram} target="_blank" rel="noreferrer">
-            <Instagram size={18} /> Abrir Instagram oficial
-          </a>
-          {wa ? (
-            <p>
+          <div className="contato-acoes">
+            <a className="btn" href={instagram} target="_blank" rel="noreferrer">
+              <Instagram size={20} /> Abrir o Instagram
+            </a>
+            {wa && (
               <a
+                className="btn linha"
                 href={
                   "https://wa.me/" + wa + "?text=" + encodeURIComponent(contact)
                 }
                 target="_blank"
                 rel="noreferrer"
               >
-                Conversar pelo WhatsApp
+                <MessageCircle size={20} /> Conversar pelo WhatsApp
               </a>
-            </p>
-          ) : (
-            <p className="note">
-              O WhatsApp do ateliê ainda precisa ser configurado.
-            </p>
-          )}
+            )}
+          </div>
+          <p className="contato-nota">
+            {wa
+              ? "A mensagem só é enviada por você, no aplicativo."
+              : "O número de WhatsApp do ateliê será incluído em breve. Nada é enviado automaticamente."}
+          </p>
         </Dialog>
       )}
-    </>
+    </div>
   );
 }

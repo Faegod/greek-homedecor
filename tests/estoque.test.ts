@@ -55,6 +55,9 @@ function estoque(): State {
     },
     shopping: ["cera"],
     history: [],
+    sales: [],
+    wish: {},
+    settings: { oldDays: 30 },
   };
 }
 test("Produção converte unidades, mantém a idade dos lotes e registra os dois estoques", () => {

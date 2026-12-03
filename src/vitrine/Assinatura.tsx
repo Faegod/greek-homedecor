@@ -83,7 +83,7 @@ export default function Assinatura() {
     });
     set("rotulo", {
       transform: `translate(0 ${y(-124) + R * k * 0.98}) scale(1 ${Math.max(0.001, s)})`,
-      opacity: span(p, 0.36, 0.5),
+      opacity: span(p, 0.3, 0.38),
     });
     set("chama", {
       transform: `translate(0 ${y(wick.z1)}) scale(${lit})`,
